@@ -74,8 +74,19 @@
     .hint {
       display: none;
       margin-top: 12px;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.45;
+      background: #f1f5f9;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .link-skip {
+      display: none;
+      margin-top: 14px;
       font-size: 12px;
       color: #64748b;
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -88,13 +99,20 @@
     <button id="installBtn" class="btn btn-install" type="button">Install LeadNest Pro</button>
 
     <a
+      id="openBtn"
       class="btn btn-primary"
       href="https://script.google.com/macros/s/AKfycbyczPSKDsFcMQImsLbj-GfcF7xST3YcEqyMlrRPtbqXrIDfYaqCvYZ7pY4SL_YGyCY/exec"
     >Open LeadNest Pro</a>
 
     <div id="iosHint" class="hint">
-      On iPhone/iPad: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.
+      On iPhone/iPad: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>, then launch LeadNest Pro from your home screen.
     </div>
+
+    <a
+      id="skipLink"
+      class="link-skip"
+      href="https://script.google.com/macros/s/AKfycbyczPSKDsFcMQImsLbj-GfcF7xST3YcEqyMlrRPtbqXrIDfYaqCvYZ7pY4SL_YGyCY/exec"
+    >Continue in browser instead</a>
   </div>
 
   <script>
@@ -106,16 +124,26 @@
 
     let deferredPrompt = null;
     const installBtn = document.getElementById("installBtn");
+    const openBtn = document.getElementById("openBtn");
     const statusText = document.getElementById("statusText");
     const iosHint = document.getElementById("iosHint");
+    const skipLink = document.getElementById("skipLink");
 
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       window.navigator.standalone === true;
+    const isMobile = /android|iphone|ipad|ipod/i.test(window.navigator.userAgent);
     const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
 
-    if (!isStandalone && isIos) {
-      iosHint.style.display = "block";
+    if (!isStandalone && isMobile) {
+      openBtn.style.display = "none";
+      skipLink.style.display = "inline-block";
+      if (isIos) {
+        statusText.textContent = "Install LeadNest Pro on your home screen before opening your workspace.";
+        iosHint.style.display = "block";
+      } else {
+        statusText.textContent = "Tap Install below to add LeadNest Pro to your home screen.";
+      }
     }
 
     window.addEventListener("beforeinstallprompt", (event) => {
@@ -131,14 +159,18 @@
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       deferredPrompt = null;
-      installBtn.style.display = "none";
       if (choice.outcome === "accepted") {
-        statusText.textContent = "LeadNest Pro is being installed. You can open it from your home screen or desktop.";
+        installBtn.style.display = "none";
+        openBtn.style.display = "block";
+        skipLink.style.display = "none";
+        statusText.textContent = "LeadNest Pro is being installed. You can open it from your home screen or tap below.";
       }
     });
 
     window.addEventListener("appinstalled", () => {
       installBtn.style.display = "none";
+      openBtn.style.display = "block";
+      skipLink.style.display = "none";
       deferredPrompt = null;
       statusText.textContent = "LeadNest Pro is installed. Open your CRM workspace below.";
     });
