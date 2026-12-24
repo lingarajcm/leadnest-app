@@ -40,7 +40,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Full-bleed Apps Script iframe */
     #appFrame {
       position: fixed;
       inset: 0;
@@ -148,6 +147,70 @@
       text-decoration: underline;
       cursor: pointer;
     }
+
+    /* New Version Available Popup */
+    #updateModal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(12, 38, 43, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #updateModal.open { display: flex; }
+
+    .update-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(12, 38, 43, 0.25);
+    }
+
+    .update-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .update-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .btn-update-now {
+      width: 100%;
+      min-height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #f4f7f7;
+      font-size: 13.5px;
+      font-weight: 650;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-update-later {
+      margin-top: 8px;
+      background: transparent;
+      border: 0;
+      padding: 6px 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -172,9 +235,18 @@
     </div>
   </div>
 
+  <div id="updateModal" role="dialog" aria-modal="true" aria-label="Update available">
+    <div class="update-card">
+      <h2 class="update-title">New Version Available</h2>
+      <p class="update-sub">A new update of LeadNest Pro is ready. Reload now to download the latest version.</p>
+      <button type="button" class="btn-update-now" id="btnUpdateNow">Update &amp; Reload</button>
+      <button type="button" class="btn-update-later" id="btnUpdateLater">Later</button>
+    </div>
+  </div>
+
   <script>
     (function () {
-      const APP_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzC2FecT_etc3yPh47R-Xwib4ykKcTGuZcrcSipTQizsHrWcI09zSv_etM6Pj6SZ3Q/exec';
+      const FALLBACK_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzC2FecT_etc3yPh47R-Xwib4ykKcTGuZcrcSipTQizsHrWcI09zSv_etM6Pj6SZ3Q/exec';
 
       const frame = document.getElementById('appFrame');
       const gate = document.getElementById('installGate');
@@ -182,23 +254,56 @@
       const btnContinue = document.getElementById('btnContinueBrowser');
       const iosHint = document.getElementById('iosHint');
 
-      let deferredPrompt = null;
+      const updateModal = document.getElementById('updateModal');
+      const btnUpdateNow = document.getElementById('btnUpdateNow');
+      const btnUpdateLater = document.getElementById('btnUpdateLater');
 
-      function buildTargetUrl() {
+      let deferredPrompt = null;
+      let waitingWorker = null;
+      let refreshing = false;
+      let resolvedExecUrl = FALLBACK_EXEC_URL;
+
+      function buildTargetUrl(baseUrl) {
+        const cleanBase = (baseUrl || FALLBACK_EXEC_URL).trim();
         const params = new URLSearchParams(window.location.search || '');
         const u = (params.get('u') || '').trim();
         if (u) {
-          return APP_EXEC_URL + '?u=' + encodeURIComponent(u);
+          return cleanBase + '?u=' + encodeURIComponent(u);
         }
-        return APP_EXEC_URL;
+        return cleanBase;
+      }
+
+      function applyFrameUrl(baseUrl) {
+        resolvedExecUrl = (baseUrl || FALLBACK_EXEC_URL).trim();
+        const target = buildTargetUrl(resolvedExecUrl);
+        if (frame.src !== target) {
+          frame.src = target;
+        }
+      }
+
+      function fetchLatestExecUrl() {
+        return fetch('./config.json', { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('config fetch failed');
+            return res.json();
+          })
+          .then(function (data) {
+            if (data && typeof data.execUrl === 'string' && data.execUrl.startsWith('https://script.google.com/')) {
+              return data.execUrl.trim();
+            }
+            return FALLBACK_EXEC_URL;
+          })
+          .catch(function () {
+            return FALLBACK_EXEC_URL;
+          });
       }
 
       function loadAppFrame() {
-        const target = buildTargetUrl();
-        if (frame.src === 'about:blank' || frame.src !== target) {
-          frame.src = target;
-        }
+        applyFrameUrl(resolvedExecUrl);
         gate.classList.remove('open');
+        fetchLatestExecUrl().then(function (latestUrl) {
+          applyFrameUrl(latestUrl);
+        });
       }
 
       function isStandalone() {
@@ -249,14 +354,63 @@
         });
       }
 
+      function showUpdatePopup(worker) {
+        waitingWorker = worker;
+        if (updateModal) updateModal.classList.add('open');
+      }
+
+      if (btnUpdateNow) {
+        btnUpdateNow.addEventListener('click', function () {
+          if (waitingWorker) {
+            waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+          } else {
+            window.location.reload();
+          }
+        });
+      }
+
+      if (btnUpdateLater) {
+        btnUpdateLater.addEventListener('click', function () {
+          if (updateModal) updateModal.classList.remove('open');
+        });
+      }
+
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            showUpdatePopup(reg.waiting);
+          }
+
+          reg.addEventListener('updatefound', function () {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', function () {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdatePopup(newWorker);
+              }
+            });
+          });
+
+          reg.update().catch(function () {});
+          setInterval(function () {
+            reg.update().catch(function () {});
+          }, 30 * 60 * 1000);
+        }).catch(function () {});
       }
 
       if (isMobileDevice() && !isStandalone()) {
         gate.classList.add('open');
         if (isIosSafari() && iosHint) iosHint.style.display = 'block';
-        frame.src = buildTargetUrl();
+        applyFrameUrl(FALLBACK_EXEC_URL);
+        fetchLatestExecUrl().then(function (latestUrl) {
+          applyFrameUrl(latestUrl);
+        });
       } else {
         loadAppFrame();
       }
