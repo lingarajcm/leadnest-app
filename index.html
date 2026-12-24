@@ -1,179 +1,275 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#007aff" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="LeadNest Pro" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LeadNest Pro</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./leadnest_minimal_icon_192x192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./leadnest_minimal_icon_180x180.png" />
+  <meta name="theme-color" content="#143c44">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LeadNest Pro">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./leadnest_minimal_icon_180x180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./leadnest_minimal_icon_192x192.png">
   <style>
-    body {
+    :root {
+      --bg: #eef2f3;
+      --surface: #ffffff;
+      --primary: #143c44;
+      --primary-hover: #0e2d33;
+      --text: #13282d;
+      --text-muted: #5b7076;
+      --border: rgba(20, 60, 68, 0.14);
+      --accent-lavender: #cfc4f2;
+      --accent-mint: #7fd89b;
+      --accent-lime: #b7e84b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-bleed Apps Script iframe */
+    #appFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--bg);
+      display: block;
+    }
+
+    /* Mobile Install-First Overlay */
+    #installGate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(900px 540px at 15% 10%, rgba(20, 60, 68, 0.22), transparent 60%),
+        radial-gradient(800px 500px at 85% 15%, rgba(207, 196, 242, 0.30), transparent 58%),
+        radial-gradient(760px 480px at 50% 95%, rgba(127, 216, 155, 0.18), transparent 60%),
+        linear-gradient(160deg, #e6edef 0%, #dde5e8 100%);
+    }
+    #installGate.open { display: flex; }
+
+    .install-card {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 28px 72px rgba(12, 38, 43, 0.18), 0 6px 20px rgba(12, 38, 43, 0.08);
+    }
+
+    .install-mark {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 17px;
+      background: linear-gradient(150deg, #215b66 0%, var(--primary) 58%, #0c262b 100%);
+      color: #f4f7f7;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
       display: grid;
       place-items: center;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #eef1f6;
-      color: #1d1d1f;
+      border: 1px solid rgba(183, 232, 75, 0.38);
+      box-shadow: 0 12px 26px rgba(20, 60, 68, 0.28);
     }
-    .card {
-      text-align: center;
-      padding: 28px 24px;
-      border-radius: 18px;
-      background: #ffffff;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-      max-width: 360px;
-      width: calc(100% - 32px);
-      box-sizing: border-box;
-    }
-    .icon-img {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      display: block;
-      object-fit: cover;
-    }
-    h1 {
-      margin: 0 0 8px;
+
+    .install-title {
+      margin: 0;
       font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--text);
     }
-    p {
-      margin: 0 0 18px;
-      font-size: 14px;
-      color: #525866;
-      line-height: 1.45;
+
+    .install-sub {
+      margin: 6px 0 18px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--text-muted);
     }
-    .btn {
-      display: block;
+
+    .btn-install {
       width: 100%;
-      box-sizing: border-box;
-      padding: 12px 20px;
+      min-height: 44px;
       border: 0;
       border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      text-decoration: none;
+      background: var(--primary);
+      color: #f4f7f7;
+      font-size: 14px;
+      font-weight: 650;
+      font-family: inherit;
       cursor: pointer;
-      margin-top: 10px;
+      box-shadow: 0 6px 16px rgba(20, 60, 68, 0.26);
+      transition: background 0.16s ease, transform 0.14s ease;
     }
-    .btn-primary {
-      background: #007aff;
-      color: #ffffff;
-    }
-    .btn-install {
-      background: #0f172a;
-      color: #ffffff;
-      display: none;
-    }
-    .hint {
+    .btn-install:hover { background: var(--primary-hover); }
+    .btn-install:active { transform: scale(0.98); }
+
+    .ios-hint {
       display: none;
       margin-top: 12px;
-      font-size: 13px;
-      color: #475569;
-      line-height: 1.45;
-      background: #f1f5f9;
       padding: 10px 12px;
-      border-radius: 10px;
-    }
-    .link-skip {
-      display: none;
-      margin-top: 14px;
+      border-radius: 11px;
+      background: rgba(207, 196, 242, 0.28);
+      border: 1px solid rgba(20, 60, 68, 0.14);
       font-size: 12px;
-      color: #64748b;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .link-continue {
+      display: inline-block;
+      margin-top: 14px;
+      background: transparent;
+      border: 0;
+      padding: 4px 8px;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
       text-decoration: underline;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <img class="icon-img" src="./leadnest_minimal_icon_192x192.png" alt="LeadNest Pro icon" />
-    <h1>LeadNest Pro</h1>
-    <p id="statusText">Install LeadNest Pro on your device for quick access, or open your CRM workspace below.</p>
+  <iframe
+    id="appFrame"
+    src="about:blank"
+    title="LeadNest Pro"
+    allow="clipboard-read; clipboard-write"
+    allowfullscreen
+  ></iframe>
 
-    <button id="installBtn" class="btn btn-install" type="button">Install LeadNest Pro</button>
-
-    <a
-      id="openBtn"
-      class="btn btn-primary"
-      href="https://script.google.com/macros/s/AKfycbyczPSKDsFcMQImsLbj-GfcF7xST3YcEqyMlrRPtbqXrIDfYaqCvYZ7pY4SL_YGyCY/exec"
-    >Open LeadNest Pro</a>
-
-    <div id="iosHint" class="hint">
-      On iPhone/iPad: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>, then launch LeadNest Pro from your home screen.
+  <div id="installGate" role="dialog" aria-modal="true" aria-label="Install LeadNest Pro">
+    <div class="install-card">
+      <div class="install-mark">LN</div>
+      <h1 class="install-title">LeadNest Pro</h1>
+      <p class="install-sub">Install the app on your phone for faster launch, full-screen view, and daily PIN access.</p>
+      <button type="button" class="btn-install" id="btnInstallPwa">Install LeadNest Pro</button>
+      <div class="ios-hint" id="iosHint">
+        On iPhone/iPad Safari, tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.
+      </div>
+      <button type="button" class="link-continue" id="btnContinueBrowser">Continue in browser instead</button>
     </div>
-
-    <a
-      id="skipLink"
-      class="link-skip"
-      href="https://script.google.com/macros/s/AKfycbyczPSKDsFcMQImsLbj-GfcF7xST3YcEqyMlrRPtbqXrIDfYaqCvYZ7pY4SL_YGyCY/exec"
-    >Continue in browser instead</a>
   </div>
 
   <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    (function () {
+      const APP_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzC2FecT_etc3yPh47R-Xwib4ykKcTGuZcrcSipTQizsHrWcI09zSv_etM6Pj6SZ3Q/exec';
+
+      const frame = document.getElementById('appFrame');
+      const gate = document.getElementById('installGate');
+      const btnInstall = document.getElementById('btnInstallPwa');
+      const btnContinue = document.getElementById('btnContinueBrowser');
+      const iosHint = document.getElementById('iosHint');
+
+      let deferredPrompt = null;
+
+      function buildTargetUrl() {
+        const params = new URLSearchParams(window.location.search || '');
+        const u = (params.get('u') || '').trim();
+        if (u) {
+          return APP_EXEC_URL + '?u=' + encodeURIComponent(u);
+        }
+        return APP_EXEC_URL;
+      }
+
+      function loadAppFrame() {
+        const target = buildTargetUrl();
+        if (frame.src === 'about:blank' || frame.src !== target) {
+          frame.src = target;
+        }
+        gate.classList.remove('open');
+      }
+
+      function isStandalone() {
+        return (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function isMobileDevice() {
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      }
+
+      function isIosSafari() {
+        const ua = navigator.userAgent || '';
+        return /iPhone|iPad|iPod/i.test(ua) && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (btnInstall) btnInstall.style.display = 'block';
       });
-    }
 
-    let deferredPrompt = null;
-    const installBtn = document.getElementById("installBtn");
-    const openBtn = document.getElementById("openBtn");
-    const statusText = document.getElementById("statusText");
-    const iosHint = document.getElementById("iosHint");
-    const skipLink = document.getElementById("skipLink");
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        loadAppFrame();
+      });
 
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true;
-    const isMobile = /android|iphone|ipad|ipod/i.test(window.navigator.userAgent);
-    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      if (btnInstall) {
+        btnInstall.addEventListener('click', function () {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.finally(function () {
+              deferredPrompt = null;
+            });
+          } else if (isIosSafari() && iosHint) {
+            iosHint.style.display = 'block';
+          } else {
+            loadAppFrame();
+          }
+        });
+      }
 
-    if (!isStandalone && isMobile) {
-      openBtn.style.display = "none";
-      skipLink.style.display = "inline-block";
-      if (isIos) {
-        statusText.textContent = "Install LeadNest Pro on your home screen before opening your workspace.";
-        iosHint.style.display = "block";
+      if (btnContinue) {
+        btnContinue.addEventListener('click', function () {
+          loadAppFrame();
+        });
+      }
+
+      // Register Service Worker if present
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+
+      // Show install gate on mobile browser only when not already installed
+      if (isMobileDevice() && !isStandalone()) {
+        gate.classList.add('open');
+        if (isIosSafari() && iosHint) iosHint.style.display = 'block';
+        // Preload iframe in the background so "Continue" feels instant
+        frame.src = buildTargetUrl();
       } else {
-        statusText.textContent = "Tap Install below to add LeadNest Pro to your home screen.";
+        loadAppFrame();
       }
-    }
-
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredPrompt = event;
-      if (!isStandalone) {
-        installBtn.style.display = "block";
-      }
-    });
-
-    installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      if (choice.outcome === "accepted") {
-        installBtn.style.display = "none";
-        openBtn.style.display = "block";
-        skipLink.style.display = "none";
-        statusText.textContent = "LeadNest Pro is being installed. You can open it from your home screen or tap below.";
-      }
-    });
-
-    window.addEventListener("appinstalled", () => {
-      installBtn.style.display = "none";
-      openBtn.style.display = "block";
-      skipLink.style.display = "none";
-      deferredPrompt = null;
-      statusText.textContent = "LeadNest Pro is installed. Open your CRM workspace below.";
-    });
+    })();
   </script>
 </body>
 </html>
