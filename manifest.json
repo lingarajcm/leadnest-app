@@ -1,23 +1,17 @@
 {
-  "id": "./",
   "name": "LeadNest Pro",
-  "short_name": "LeadNest Pro",
-  "description": "LeadNest Pro CRM workspace for real estate lead management, team routing, site visits, and analytics.",
-  "start_url": "./index.html",
+  "short_name": "LeadNest",
+  "description": "Private real estate sales CRM with daily PIN access.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#eef1f6",
-  "theme_color": "#007aff",
+  "orientation": "portrait-primary",
+  "background_color": "#eef2f3",
+  "theme_color": "#143c44",
   "icons": [
     {
-      "src": "./leadnest_minimal_icon_192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./leadnest_minimal_icon_512x512.png",
-      "sizes": "512x512",
+      "src": "./Logo.png",
+      "sizes": "192x192 512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
