@@ -1,4 +1,4 @@
-const CACHE_NAME = 'leadnest-pro-v4';
+const CACHE_NAME = 'leadnest-pro-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -7,7 +7,6 @@ const ASSETS_TO_CACHE = [
 ];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE)).catch(() => {})
   );
@@ -15,17 +14,25 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // Always bypass cache for Google Apps Script /exec requests
-  if (event.request.url.includes('script.google.com')) return;
+  const url = event.request.url;
+
+  // Always bypass cache for Apps Script /exec and dynamic config.json
+  if (url.includes('script.google.com') || url.endsWith('/config.json')) return;
 
   // Network-first for HTML & app shell so new deployments show up immediately
   event.respondWith(
