@@ -1,0 +1,10 @@
+{
+  "name": "LeadNest Pro",
+  "short_name": "LeadNest Pro",
+  "description": "LeadNest Pro CRM workspace for real estate lead management, team routing, site visits, and analytics.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f6",
+  "theme_color": "#007aff"
+}
