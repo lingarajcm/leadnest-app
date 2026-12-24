@@ -1,8 +1,11 @@
-const CACHE_NAME = "leadnest-shell-v3";
+const CACHE_NAME = "leadnest-shell-v4";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./leadnest_minimal_icon_180x180.png",
+  "./leadnest_minimal_icon_192x192.png",
+  "./leadnest_minimal_icon_512x512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -28,6 +31,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
+  // Never intercept or cache Google Apps Script traffic
   if (url.hostname.endsWith("script.google.com") || url.hostname.endsWith("googleusercontent.com")) {
     return;
   }
