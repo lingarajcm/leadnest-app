@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="LeadNest Pro" />
   <title>LeadNest Pro</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     body {
       margin: 0;
@@ -25,6 +27,19 @@
       background: #ffffff;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
       max-width: 360px;
+    }
+    .badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: #007aff;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 24px;
+      letter-spacing: -0.5px;
     }
     h1 {
       margin: 0 0 8px;
@@ -49,9 +64,18 @@
 </head>
 <body>
   <div class="card">
+    <div class="badge">LN</div>
     <h1>LeadNest Pro</h1>
-    <p>Install this mini-app from your browser menu, then launch your CRM workspace below.</p>
+    <p>Install this app from your browser menu, then open your CRM workspace below.</p>
     <a class="btn" href="https://script.google.com/macros/s/AKfycbyczPSKDsFcMQImsLbj-GfcF7xST3YcEqyMlrRPtbqXrIDfYaqCvYZ7pY4SL_YGyCY/exec" target="_blank" rel="noopener noreferrer">Open LeadNest Pro</a>
   </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
