@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="LeadNest Pro">
+  <meta name="apple-mobile-web-app-title" content="LeadNest">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./Logo.png">
   <link rel="icon" type="image/png" href="./Logo.png">
@@ -50,7 +50,89 @@
       display: block;
     }
 
-    /* Mobile Install-First Overlay */
+    /* Graphic-Only Animated Splash Screen */
+    #bootSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background:
+        radial-gradient(900px 540px at 15% 10%, rgba(20, 60, 68, 0.18), transparent 60%),
+        radial-gradient(800px 500px at 85% 15%, rgba(207, 196, 242, 0.28), transparent 58%),
+        radial-gradient(760px 480px at 50% 95%, rgba(127, 216, 155, 0.16), transparent 60%),
+        linear-gradient(160deg, #e6edef 0%, #dde5e8 100%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+    #bootSplash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-mark {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: var(--primary);
+      color: #f4f7f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      box-shadow: 0 16px 36px rgba(20, 60, 68, 0.28);
+      animation: lnPulse 1.6s ease-in-out infinite;
+    }
+
+    .splash-mark::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 24px;
+      border: 2px solid rgba(20, 60, 68, 0.22);
+      animation: lnRing 1.6s ease-out infinite;
+    }
+
+    .splash-bar {
+      width: 120px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(20, 60, 68, 0.12);
+      overflow: hidden;
+    }
+
+    .splash-bar-fill {
+      width: 42%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), #2f8b88);
+      animation: lnSlide 1.2s ease-in-out infinite;
+    }
+
+    @keyframes lnPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes lnRing {
+      0% { transform: scale(0.96); opacity: 0.7; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+
+    @keyframes lnSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    /* Strict Mobile Install Gate */
     #installGate {
       position: fixed;
       inset: 0;
@@ -70,7 +152,7 @@
     .install-card {
       width: 100%;
       max-width: 390px;
-      background: rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(26px) saturate(180%);
       -webkit-backdrop-filter: blur(26px) saturate(180%);
       border: 0.5px solid rgba(255, 255, 255, 0.85);
@@ -134,9 +216,15 @@
       color: var(--text);
     }
 
-    .link-continue {
-      display: inline-block;
+    .browser-actions {
       margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .link-action {
       background: transparent;
       border: 0;
       padding: 4px 8px;
@@ -146,6 +234,13 @@
       font-family: inherit;
       text-decoration: underline;
       cursor: pointer;
+    }
+
+    .copy-status {
+      margin-top: 6px;
+      min-height: 16px;
+      font-size: 11.5px;
+      color: var(--text-muted);
     }
 
     /* New Version Available Popup */
@@ -222,16 +317,25 @@
     allowfullscreen
   ></iframe>
 
+  <div id="bootSplash" aria-hidden="true">
+    <div class="splash-mark">LN</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+
   <div id="installGate" role="dialog" aria-modal="true" aria-label="Install LeadNest Pro">
     <div class="install-card">
       <img class="install-logo" src="./Logo.png" alt="LeadNest Pro Logo">
       <h1 class="install-title">LeadNest Pro</h1>
-      <p class="install-sub">Install the app on your phone for faster launch, full-screen view, and daily PIN access.</p>
+      <p class="install-sub">Installation is required on mobile. Install the app on your home screen for full-screen access.</p>
       <button type="button" class="btn-install" id="btnInstallPwa">Install LeadNest Pro</button>
       <div class="ios-hint" id="iosHint">
         On iPhone/iPad Safari, tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.
       </div>
-      <button type="button" class="link-continue" id="btnContinueBrowser">Continue in browser instead</button>
+      <div class="browser-actions">
+        <button type="button" class="link-action" id="btnOpenDirectUrl">Open link in browser</button>
+        <button type="button" class="link-action" id="btnCopyUrl">Copy link</button>
+      </div>
+      <div class="copy-status" id="copyStatus" aria-live="polite"></div>
     </div>
   </div>
 
@@ -246,12 +350,15 @@
 
   <script>
     (function () {
-      const FALLBACK_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzC2FecT_etc3yPh47R-Xwib4ykKcTGuZcrcSipTQizsHrWcI09zSv_etM6Pj6SZ3Q/exec';
+      const FALLBACK_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLm0U4pHyUj4IP5C2O6cYCqBaA5eIPM-slBnUyOqoLQXilHWKKlDLyIhOcmR0CPyA9/exec';
 
       const frame = document.getElementById('appFrame');
+      const splash = document.getElementById('bootSplash');
       const gate = document.getElementById('installGate');
       const btnInstall = document.getElementById('btnInstallPwa');
-      const btnContinue = document.getElementById('btnContinueBrowser');
+      const btnOpenDirect = document.getElementById('btnOpenDirectUrl');
+      const btnCopyUrl = document.getElementById('btnCopyUrl');
+      const copyStatus = document.getElementById('copyStatus');
       const iosHint = document.getElementById('iosHint');
 
       const updateModal = document.getElementById('updateModal');
@@ -262,6 +369,18 @@
       let waitingWorker = null;
       let refreshing = false;
       let resolvedExecUrl = FALLBACK_EXEC_URL;
+
+      function hideSplash() {
+        if (splash) splash.classList.add('hidden');
+      }
+
+      if (frame) {
+        frame.addEventListener('load', function () {
+          if (frame.src && frame.src !== 'about:blank') {
+            setTimeout(hideSplash, 220);
+          }
+        });
+      }
 
       function buildTargetUrl(baseUrl) {
         const cleanBase = (baseUrl || FALLBACK_EXEC_URL).trim();
@@ -299,8 +418,9 @@
       }
 
       function loadAppFrame() {
-        applyFrameUrl(resolvedExecUrl);
         gate.classList.remove('open');
+        setTimeout(hideSplash, 6500);
+        applyFrameUrl(resolvedExecUrl);
         fetchLatestExecUrl().then(function (latestUrl) {
           applyFrameUrl(latestUrl);
         });
@@ -322,6 +442,14 @@
         return /iPhone|iPad|iPod/i.test(ua) && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
       }
 
+      function showManualInstallHint() {
+        if (!iosHint) return;
+        iosHint.innerHTML = isIosSafari()
+          ? 'On iPhone/iPad Safari, tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.'
+          : 'Tap the browser menu (<strong>⋮</strong>) → <strong>Install app</strong> or <strong>Add to Home screen</strong>.';
+        iosHint.style.display = 'block';
+      }
+
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
         deferredPrompt = e;
@@ -340,17 +468,31 @@
             deferredPrompt.userChoice.finally(function () {
               deferredPrompt = null;
             });
-          } else if (isIosSafari() && iosHint) {
-            iosHint.style.display = 'block';
           } else {
-            loadAppFrame();
+            showManualInstallHint();
           }
         });
       }
 
-      if (btnContinue) {
-        btnContinue.addEventListener('click', function () {
-          loadAppFrame();
+      if (btnOpenDirect) {
+        btnOpenDirect.addEventListener('click', function () {
+          showManualInstallHint();
+          window.open(window.location.href, '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      if (btnCopyUrl) {
+        btnCopyUrl.addEventListener('click', function () {
+          const shareUrl = window.location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(function () {
+              if (copyStatus) copyStatus.textContent = 'Link copied. Paste it in Safari or Chrome to install.';
+            }).catch(function () {
+              if (copyStatus) copyStatus.textContent = shareUrl;
+            });
+          } else if (copyStatus) {
+            copyStatus.textContent = shareUrl;
+          }
         });
       }
 
@@ -405,12 +547,9 @@
       }
 
       if (isMobileDevice() && !isStandalone()) {
+        hideSplash();
         gate.classList.add('open');
-        if (isIosSafari() && iosHint) iosHint.style.display = 'block';
-        applyFrameUrl(FALLBACK_EXEC_URL);
-        fetchLatestExecUrl().then(function (latestUrl) {
-          applyFrameUrl(latestUrl);
-        });
+        if (isIosSafari()) showManualInstallHint();
       } else {
         loadAppFrame();
       }
