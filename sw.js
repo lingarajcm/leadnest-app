@@ -1,4 +1,4 @@
-const CACHE_NAME = 'leadnest-pro-v1';
+const CACHE_NAME = 'leadnest-pro-v2-20261231';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
